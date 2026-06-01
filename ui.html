@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1e1e1e;
+      color: #e0e0e0;
+      font-size: 13px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      padding: 12px 16px;
+      background: #2d2d2d;
+      border-bottom: 1px solid #3d3d3d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header .logo {
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: #888;
+      cursor: pointer;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .icon-btn:hover {
+      background: #3d3d3d;
+      color: #fff;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: #2d2d2d;
+      border-bottom: 1px solid #3d3d3d;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      color: #888;
+      font-size: 12px;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: #fff;
+    }
+
+    .tab.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    /* Content panels */
+    .panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    /* Chat Panel */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: #444;
+      border-radius: 3px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: #667eea;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.assistant {
+      align-self: flex-start;
+      background: #2d2d2d;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.system {
+      align-self: center;
+      background: #3d3d3d;
+      color: #888;
+      font-size: 11px;
+      padding: 6px 12px;
+    }
+
+    .message.error {
+      background: #5c2626;
+      color: #ff8a8a;
+    }
+
+    .message .cmd-status {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #444;
+      font-size: 11px;
+      color: #888;
+    }
+
+    .message .cmd-status .ok {
+      color: #4caf50;
+    }
+
+    .message .cmd-status .err {
+      color: #f44336;
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+    }
+
+    .typing-indicator span {
+      width: 8px;
+      height: 8px;
+      background: #667eea;
+      border-radius: 50%;
+      animation: bounce 1.4s infinite both;
+    }
+
+    .typing-indicator span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-indicator span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      80%,
+      100% {
+        transform: translateY(0);
+      }
+
+      40% {
+        transform: translateY(-6px);
+      }
+    }
+
+    /* Chat Input */
+    .chat-input-container {
+      padding: 12px 16px;
+      background: #2d2d2d;
+      border-top: 1px solid #3d3d3d;
+    }
+
+    .chat-input-wrapper {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: #1e1e1e;
+      border: 1px solid #3d3d3d;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #e0e0e0;
+      font-size: 13px;
+      resize: none;
+      min-height: 40px;
+      max-height: 120px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .chat-input:focus {
+      border-color: #667eea;
+    }
+
+    .chat-input::placeholder {
+      color: #666;
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: #667eea;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: background 0.2s;
+    }
+
+    .send-btn:hover {
+      background: #5a6fd6;
+    }
+
+    .send-btn:disabled {
+      background: #444;
+      cursor: not-allowed;
+    }
+
+    /* Settings Panel */
+    .settings-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .settings-section {
+      margin-bottom: 20px;
+    }
+
+    .settings-section h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .setting-item {
+      margin-bottom: 12px;
+    }
+
+    .setting-item label {
+      display: block;
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 6px;
+    }
+
+    .setting-item input,
+    .setting-item select {
+      width: 100%;
+      background: #2d2d2d;
+      border: 1px solid #3d3d3d;
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: #e0e0e0;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .setting-item input:focus,
+    .setting-item select:focus {
+      border-color: #667eea;
+    }
+
+    .setting-item select {
+      cursor: pointer;
+    }
+
+    .setting-item .hint {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .status-badge.valid {
+      background: #1b4332;
+      color: #4caf50;
+    }
+
+    .status-badge.invalid {
+      background: #5c2626;
+      color: #f44336;
+    }
+
+    .status-badge.checking {
+      background: #3d3d3d;
+      color: #888;
+    }
+
+    .status-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #5a6fd6;
+    }
+
+    .btn-secondary {
+      background: #3d3d3d;
+      color: #e0e0e0;
+    }
+
+    .btn-secondary:hover {
+      background: #4d4d4d;
+    }
+
+    /* Onboarding overlay */
+    .onboarding {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      z-index: 100;
+    }
+
+    .onboarding.hidden {
+      display: none;
+    }
+
+    .onboarding h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .onboarding p {
+      color: #888;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    .onboarding .steps {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .onboarding .step {
+      background: #2d2d2d;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .onboarding .step-num {
+      width: 24px;
+      height: 24px;
+      background: #667eea;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .onboarding .step h4 {
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Onboarding Overlay -->
+  <div class="onboarding" id="onboarding">
+    <h2>Welcome to FigmaAgent</h2>
+    <p>AI-powered design prototyping assistant</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Choose AI Provider</h4>
+        <select id="onboardProvider" style="margin-top:8px;">
+          <option value="mimo">Mimo (Vision - Recommended)</option>
+          <option value="gemini">Gemini (Vision)</option>
+          <option value="openai">OpenAI (GPT-4)</option>
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai-compatible">OpenAI Compatible (Custom)</option>
+        </select>
+        <div id="onboardCustomFields" style="display:none;margin-top:8px;">
+          <input type="text" id="onboardBaseUrl" placeholder="API Base URL (e.g. https://api.sumopod.com/v1)"
+            style="margin-bottom:6px;">
+          <input type="text" id="onboardCustomModel" placeholder="Model ID (e.g. gpt-4o)">
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>Enter API Key</h4>
+        <input type="password" id="onboardApiKey" placeholder="sk-..." style="margin-top:8px;">
+        <div class="hint" style="margin-top:6px;">Get your API key from your provider's dashboard</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="onboardSubmit" style="margin-top:16px;">Get Started</button>
+    <div id="onboardError" style="color:#f44336;font-size:12px;margin-top:8px;display:none;"></div>
+  </div>
+
+  <!-- Main App -->
+  <div class="header">
+    <h1>
+      <div class="logo"></div>FigmaAgent
+    </h1>
+    <div class="header-actions">
+      <button class="icon-btn" id="clearBtn" title="Clear chat">C</button>
+      <button class="icon-btn" id="settingsBtn" title="Settings">S</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="chat">Chat</div>
+    <div class="tab" data-tab="settings">Settings</div>
+  </div>
+
+  <!-- Chat Panel -->
+  <div class="panel active" id="chatPanel">
+    <div class="chat-messages" id="chatMessages">
+      <div class="message system">FigmaAgent ready. Describe what you want to create.</div>
+    </div>
+    <div class="chat-input-container">
+      <div class="chat-input-wrapper">
+        <textarea class="chat-input" id="chatInput" placeholder="Describe your design..." rows="1"></textarea>
+        <button class="send-btn" id="sendBtn">&#10148;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Panel -->
+  <div class="panel" id="settingsPanel">
+    <div class="settings-content">
+      <div class="settings-section">
+        <h3>AI Provider</h3>
+        <div class="setting-item">
+          <label>Provider</label>
+          <select id="aiProvider">
+            <option value="mimo">Mimo (Vision - Recommended)</option>
+            <option value="gemini">Gemini (Vision)</option>
+            <option value="openai">OpenAI (Official)</option>
+            <option value="anthropic">Anthropic (Official)</option>
+            <option value="openai-compatible">OpenAI Compatible (Custom)</option>
+          </select>
+        </div>
+        <div class="setting-item" id="baseUrlContainer" style="display:none;">
+          <label>API Base URL</label>
+          <input type="text" id="baseUrl" placeholder="https://api.example.com/v1">
+          <div class="hint">For Sumopod, OpenRouter, Together AI, etc.</div>
+        </div>
+        <div class="setting-item">
+          <label>API Key</label>
+          <input type="password" id="apiKey" placeholder="Enter your API key">
+          <div class="hint">Your key is stored locally and never sent to our servers</div>
+        </div>
+        <div class="setting-item">
+          <label>Model</label>
+          <select id="aiModel">
+            <option value="gpt-4o">GPT-4o (Recommended)</option>
+            <option value="gpt-4o-mini">GPT-4o Mini (Faster)</option>
+            <option value="claude-sonnet-4-20250514">Claude Sonnet 4</option>
+            <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet</option>
+          </select>
+        </div>
+        <div class="setting-item" id="customModelContainer" style="display:none;">
+          <label>Custom Model ID</label>
+          <input type="text" id="customModel" placeholder="e.g. gpt-4o, claude-3-opus, llama-3.1-70b">
+          <div class="hint">Enter the exact model ID from your provider</div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>About</h3>
+        <div style="font-size:12px;color:#888;">
+          FigmaAgent v1.0.0<br>
+          AI-powered prototyping for Figma
+        </div>
+      </div>
+
+      <button class="btn btn-secondary" id="saveSettings" style="margin-top:16px;">Save Settings</button>
+    </div>
+  </div>
+
+  <script>
+    // ========== Configuration ==========
+    const CONFIG = {
+      OPENAI_API: 'https://api.openai.com/v1/chat/completions',
+      ANTHROPIC_API: 'https://api.anthropic.com/v1/messages',
+      GEMINI_API: 'https://generativelanguage.googleapis.com/v1beta/models',
+      STORAGE_KEY: 'figma_agent_settings'
+    };
+
+    // ========== State ==========
+    let state = {
+      apiProvider: 'mimo',
+      apiKey: '',
+      model: 'mimo-v2-omni',
+      baseUrl: '',
+      customModel: '',
+      isProcessing: false,
+      conversationHistory: [],
+      currentScreenshot: null // Base64 screenshot for vision
+    };
+
+    // ========== Design System (Hard-coded good design values) ==========
+    const DESIGN_SYSTEM = {
+      // Mobile frame
+      frame: { width: 390, height: 844 },
+
+      // Spacing
+      spacing: {
+        xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48
+      },
+
+      // Colors - Dark theme
+      colors: {
+        bgDark: { r: 0.12, g: 0.10, b: 0.16 },
+        bgCard: { r: 0.18, g: 0.15, b: 0.22 },
+        inputBg: { r: 0.22, g: 0.18, b: 0.28 },
+        primary: { r: 0.40, g: 0.32, b: 0.90 },
+        primaryHover: { r: 0.50, g: 0.42, b: 0.95 },
+        textWhite: { r: 1, g: 1, b: 1 },
+        textMuted: { r: 0.60, g: 0.55, b: 0.68 },
+        textPlaceholder: { r: 0.45, g: 0.40, b: 0.52 },
+        accent: { r: 0.55, g: 0.45, b: 1 },
+        error: { r: 0.90, g: 0.30, b: 0.30 },
+        success: { r: 0.30, g: 0.80, b: 0.50 }
+      },
+
+      // Typography
+      fontSize: {
+        xs: 12, sm: 14, md: 16, lg: 20, xl: 28, xxl: 36
+      },
+
+      // Radius
+      radius: {
+        sm: 8, md: 12, lg: 16, xl: 24, full: 9999
+      }
+    };
+
+    // ========== Component Templates ==========
+    const COMPONENTS = {
+      // Main page frame
+      pageFrame: (name, bgColor) => ({
+        type: "create_frame",
+        name: name || "Page",
+        x: 0, y: 0,
+        width: DESIGN_SYSTEM.frame.width,
+        height: DESIGN_SYSTEM.frame.height,
+        fills: [{ type: "SOLID", color: bgColor || DESIGN_SYSTEM.colors.bgDark }],
+        layoutMode: "VERTICAL",
+        paddingTop: 60,
+        paddingLeft: 24,
+        paddingRight: 24,
+        paddingBottom: 40,
+        itemSpacing: DESIGN_SYSTEM.spacing.lg
+      }),
+
+      // Title text
+      title: (text, parent) => ({
+        type: "create_text",
+        text: text,
+        fontSize: DESIGN_SYSTEM.fontSize.xxl,
+        fills: [{ type: "SOLID", color: DESIGN_SYSTEM.colors.textWhite }],
+        parent: parent
+      }),
+
+      // Subtitle text
+      subtitle: (text, parent) => ({
+        type: "create_text",
+        text: text,
+        fontSize: DESIGN_SYSTEM.fontSize.md,
+        fills: [{ type: "SOLID", color: DESIGN_SYSTEM.colors.textMuted }],
+        parent: parent
+      }),
+
+      // Label
+      label: (text, parent) => ({
+        type: "create_text",
+        text: text,
+        fontSize: DESIGN_SYSTEM.fontSize.sm,
+        fills: [{ type: "SOLID", color: DESIGN_SYSTEM.colors.textMuted }],
+        parent: parent
+      }),
+
+      // Input field frame
+      inputField: (name, parent) => ({
+        type: "create_frame",
+        name: name,
+        height: 56,
+        fills: [{ type: "SOLID", color: DESIGN_SYSTEM.colors.inputBg }],
+        cornerRadius: DESIGN_SYSTEM.radius.md,
+        layoutMode: "HORIZONTAL",
+        paddingLeft: 16,
+        paddingRight: 16,
+        counterAxisAlignItems: "CENTER",
+        layoutAlign: "STRETCH",
+        parent: parent
+      }),
+
+      // Input placeholder text
+      placeholder: (text, parent) => ({
+        type: "create_text",
+        text: text,
+        fontSize: DESIGN_SYSTEM.fontSize.md,
+        fills: [{ type: "SOLID", color: DESIGN_SYSTEM.colors.textPlaceholder }],
+        parent: parent
+      }),
+
+      // Primary button
+      primaryButton: (name, parent) => ({
+        type: "create_frame",
+        name: name,
+        height: 56,
+        fills: [{ type: "SOLID", color: DESIGN_SYSTEM.colors.primary }],
+        cornerRadius: DESIGN_SYSTEM.radius.md,
+        layoutMode: "HORIZONTAL",
+        primaryAxisAlignItems: "CENTER",
+        counterAxisAlignItems: "CENTER",
+        layoutAlign: "STRETCH",
+        parent: parent
+      }),
+
+      // Button text
+      buttonText: (text, parent) => ({
+        type: "create_text",
+        text: text,
+        fontSize: DESIGN_SYSTEM.fontSize.md,
+        fills: [{ type: "SOLID", color: DESIGN_SYSTEM.colors.textWhite }],
+        fontName: { family: "Inter", style: "Semi Bold" },
+        parent: parent
+      }),
+
+      // Link text
+      link: (text, parent, align) => ({
+        type: "create_text",
+        text: text,
+        fontSize: DESIGN_SYSTEM.fontSize.sm,
+        fills: [{ type: "SOLID", color: DESIGN_SYSTEM.colors.accent }],
+        textAlignHorizontal: align || "CENTER",
+        layoutAlign: "STRETCH",
+        parent: parent
+      }),
+
+      // Spacer (empty frame for spacing)
+      spacer: (height, parent) => ({
+        type: "create_frame",
+        name: "Spacer",
+        height: height,
+        fills: [],
+        layoutAlign: "STRETCH",
+        parent: parent
+      }),
+
+      // Card container
+      card: (name, parent) => ({
+        type: "create_frame",
+        name: name,
+        fills: [{ type: "SOLID", color: DESIGN_SYSTEM.colors.bgCard }],
+        cornerRadius: DESIGN_SYSTEM.radius.lg,
+        layoutMode: "VERTICAL",
+        paddingTop: 20,
+        paddingBottom: 20,
+        paddingLeft: 20,
+        paddingRight: 20,
+        itemSpacing: DESIGN_SYSTEM.spacing.md,
+        layoutAlign: "STRETCH",
+        parent: parent
+      })
+    };
+
+    // Convert component to JSON string for prompt
+    function componentToJSON(component) {
+      return JSON.stringify(component, null, 0);
+    }
+
+    // ========== UI Patterns — loaded from Gist at plugin startup ==========
+    const UI_PATTERNS_FALLBACK = `
+## CORE RULE: Direct Positioning
+Put elements directly in the parent frame with explicit x, y, width, height.
+Use auto-layout only when you need dynamic resizing.
+
+## REFERENCE
+- Main frame: 390x844, padding: 24px horizontal, 60px top, 40px bottom, spacing: 24
+- Input boxes: height 56, cornerRadius 12, layoutMode HORIZONTAL, paddingLeft 16
+- Buttons: height 56, cornerRadius 12, layoutMode HORIZONTAL
+- Text: use fontSize 14 for labels, 16 for body, 20-32 for headings
+`;
+
+    let loadedUIPatterns = UI_PATTERNS_FALLBACK;
+
+    const UI_PATTERNS_GIST_URL = 'https://gist.githubusercontent.com/jekjeki/57987742b98259840d3f3ed6cc39ea64/raw';
+
+    async function fetchUIPatterns() {
+      try {
+        const response = await fetch(UI_PATTERNS_GIST_URL);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const text = await response.text();
+        if (!text || text.trim().length < 10) throw new Error('File kosong');
+        loadedUIPatterns = text;
+        console.log('[FigmaAgent] UI Patterns loaded:', text.length, 'chars');
+      } catch (e) {
+        console.warn('[FigmaAgent] Gagal fetch UI Patterns, pakai fallback:', e.message);
+        loadedUIPatterns = UI_PATTERNS_FALLBACK;
+      }
+    }
+
+    // ========== System Prompt (built at call time so it uses latest loadedUIPatterns) ==========
+    function buildSystemPrompt() {
+      return `You are FigmaAgent. You create clean, structured Figma UI designs using JSON commands.
+
+      ## OUTPUT FORMAT
+      Respond with EXACTLY one JSON object:
+      {"message": "Short description", "commands": [...]}
+
+      ## CRITICAL: USE AUTO-LAYOUT, NOT x/y COORDINATES
+      The main frame MUST use auto-layout. All children inside an auto-layout frame are positioned automatically.
+      - Main frame: layoutMode:"VERTICAL", paddingTop:60, paddingLeft:24, paddingRight:24, paddingBottom:40, itemSpacing:24
+      - Children MUST use "parent":"@ParentFrameName" and MUST NOT set x or y
+      - Children that should fill the width: add "layoutAlign":"STRETCH" and do NOT set width
+      - Children with a fixed width (e.g. icons): set width explicitly, center with "primaryAxisAlignItems":"CENTER" on parent
+      - This ensures elements are always properly positioned regardless of your coordinate math
+
+      ## STEP-BY-STEP PATTERN (follow this ALWAYS)
+      1. Create the main page frame with layoutMode:"VERTICAL" and padding
+      2. Create each child inside the main frame using "parent":"@MainFrameName"
+      3. For grouped sections (label+input, icon+text), create a wrapper frame first, then put children inside it
+      4. Wrapper frames: layoutMode:"VERTICAL", itemSpacing:8, fills:[], layoutAlign:"STRETCH"
+
+      ## COMMAND TYPES
+      - create_frame: container (width, height, fills, layoutMode, padding, cornerRadius, itemSpacing, layoutAlign)
+      - create_text: text (text, fontSize, fontName, fills, textAlignHorizontal, layoutAlign)
+      - create_rectangle: shape (width, height, fills, cornerRadius, layoutAlign)
+      - create_component: component
+      - create_line: line (length, strokes)
+      - create_svg_icon: SVG icon (svg, x, y)
+
+      ## PARENT REFERENCE
+      - "parent":"@ExactFrameName" — reference a container by its unique name (PREFERRED)
+      - "parent":"$LAST_ID" — last created node (only safe for single child)
+      - Every frame you reference MUST have a unique "name" property
+      - Create containers BEFORE their children
+
+      ## CHILD SIZING RULES
+      - Full-width elements: layoutAlign:"STRETCH", do NOT set width or x
+      - Input/button frames: height:56, layoutMode:"HORIZONTAL", paddingLeft:16, counterAxisAlignItems:"CENTER", layoutAlign:"STRETCH"
+      - Text: do NOT set width or x — let it flow inside the parent
+      - Wrapper/group frames: layoutAlign:"STRETCH", do NOT set width or x
+
+      ## STYLING DEFAULTS
+      - Mobile: 390x844
+      - Corner radius: 12 for cards/inputs, 8 for small elements
+      - Font: Inter (Regular, Semi Bold, Bold)
+      - NO ellipses — use rectangles with cornerRadius
+
+      ## RULES
+      - Keep it SIMPLE: fewer elements, cleaner result
+      - Every frame needs a UNIQUE name
+      - Create ALL elements in ONE response — do NOT split across multiple messages
+      - Do NOT set x or y on any element inside an auto-layout frame
+
+      ## UI PATTERNS & GOLDEN EXAMPLES
+      ${loadedUIPatterns}`;
+    }
+
+    // ========== Utilities ==========
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem(CONFIG.STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+          document.getElementById('apiProvider').value = state.apiProvider;
+          document.getElementById('apiKey').value = state.apiKey;
+          document.getElementById('aiModel').value = state.model;
+          document.getElementById('baseUrl').value = state.baseUrl || '';
+          document.getElementById('customModel').value = state.customModel || '';
+          updateProviderUI();
+          updateModelOptions();
+        }
+      } catch (e) {
+        console.error('Failed to load settings:', e);
+      }
+    }
+
+    function saveSettings() {
+      try {
+        const toSave = {
+          apiProvider: state.apiProvider,
+          apiKey: state.apiKey,
+          model: state.model,
+          baseUrl: state.baseUrl,
+          customModel: state.customModel,
+        };
+        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {
+        console.error('Failed to save settings:', e);
+      }
+    }
+
+    function updateProviderUI() {
+      const provider = state.apiProvider;
+      const baseUrlContainer = document.getElementById('baseUrlContainer');
+      const customModelContainer = document.getElementById('customModelContainer');
+
+      if (provider === 'openai-compatible') {
+        if (baseUrlContainer) baseUrlContainer.style.display = 'block';
+        if (customModelContainer) customModelContainer.style.display = 'block';
+      } else {
+        if (baseUrlContainer) baseUrlContainer.style.display = 'none';
+        if (customModelContainer) customModelContainer.style.display = 'none';
+      }
+    }
+
+    function updateModelOptions() {
+      const provider = state.apiProvider;
+      const modelSelect = document.getElementById('aiModel');
+      if (!modelSelect) return;
+
+      modelSelect.innerHTML = '';
+
+      if (provider === 'mimo') {
+        modelSelect.innerHTML = `
+          <option value="mimo-v2-omni">Mimo V2 Omni (Vision - Recommended)</option>
+          <option value="mimo-v2.5">Mimo V2.5</option>
+          <option value="mimo-v2.5-pro">Mimo V2.5 Pro</option>
+          <option value="mimo-v2-pro">Mimo V2 Pro</option>
+        `;
+      } else if (provider === 'gemini') {
+        modelSelect.innerHTML = `
+          <option value="gemini/gemini-2.0-flash-lite">Gemini 2.0 Flash Lite (Cheapest)</option>
+          <option value="gemini/gemini-2.0-flash">Gemini 2.0 Flash</option>
+          <option value="gemini/gemini-2.5-flash">Gemini 2.5 Flash</option>
+          <option value="gemini/gemini-2.5-pro">Gemini 2.5 Pro (Best)</option>
+        `;
+      } else if (provider === 'openai') {
+        modelSelect.innerHTML = `
+          <option value="gpt-4o">GPT-4o (Recommended)</option>
+          <option value="gpt-4o-mini">GPT-4o Mini (Faster)</option>
+          <option value="gpt-4-turbo">GPT-4 Turbo</option>
+        `;
+      } else if (provider === 'anthropic') {
+        modelSelect.innerHTML = `
+          <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (Recommended)</option>
+          <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet</option>
+          <option value="claude-3-haiku-20240307">Claude 3 Haiku (Faster)</option>
+        `;
+      }
+      // For openai-compatible, model is set via customModel field
+    }
+
+    // ========== Screenshot Capture ==========
+    async function captureScreenshot() {
+      return new Promise((resolve) => {
+        const cmdId = 'screenshot_' + Date.now();
+
+        const handler = (event) => {
+          const msg = event.data.pluginMessage;
+          if (msg && msg.type === 'command_result' && msg.id === cmdId) {
+            window.removeEventListener('message', handler);
+            if (msg.result.status === 'ok' && msg.result.image) {
+              resolve(msg.result.image);
+            } else {
+              resolve(null);
+            }
+          }
+        };
+
+        window.addEventListener('message', handler);
+
+        parent.postMessage({
+          pluginMessage: {
+            type: 'execute_command',
+            id: cmdId,
+            command: { type: 'export_screenshot' }
+          }
+        }, '*');
+
+        // Timeout after 5 seconds
+        setTimeout(() => {
+          window.removeEventListener('message', handler);
+          resolve(null);
+        }, 5000);
+      });
+    }
+
+    // ========== AI API Calls ==========
+    async function callAI(userMessage) {
+      state.conversationHistory.push({ role: 'user', content: userMessage });
+
+      try {
+        if (state.apiProvider === 'gemini') {
+          return await callGeminiVision(userMessage);
+        } else if (state.apiProvider === 'mimo' || state.apiProvider === 'openai' || state.apiProvider === 'openai-compatible') {
+          return await callOpenAI(userMessage);
+        } else {
+          return await callAnthropic(userMessage);
+        }
+      } catch (e) {
+        throw new Error('AI API Error: ' + e.message);
+      }
+    }
+
+    async function callGeminiVision(userMessage) {
+      // Capture screenshot first
+      console.log('Capturing screenshot for vision...');
+      const screenshot = await captureScreenshot();
+      state.currentScreenshot = screenshot;
+
+      const apiUrl = `${CONFIG.GEMINI_API}/${state.model}:generateContent?key=${state.apiKey}`;
+
+      // Build content parts
+      const parts = [];
+
+      // Add system prompt as first text
+      parts.push({ text: buildSystemPrompt() });
+
+      // Add conversation history
+      for (const msg of state.conversationHistory) {
+        parts.push({ text: `${msg.role}: ${msg.content}` });
+      }
+
+      // Add screenshot if available
+      if (screenshot) {
+        console.log('Including screenshot in request');
+        parts.push({
+          inline_data: {
+            mime_type: 'image/png',
+            data: screenshot
+          }
+        });
+        parts.push({ text: '[DESIGN ANALYSIS REQUIRED] Above is the current Figma canvas. Extract the exact color palette, font sizes, corner radii, card styles, and layout patterns from existing frames. Then create new elements that MATCH this design language perfectly. Use the same colors, spacing, and visual style — do NOT use default values.' });
+      }
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: parts
+          }],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 4096
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error?.message || 'Gemini API error: ' + response.status);
+      }
+
+      const data = await response.json();
+      const content = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      state.conversationHistory.push({ role: 'assistant', content: content });
+
+      console.log('Gemini response:', content);
+      return parseAIResponse(content);
+    }
+
+    async function callOpenAI(userMessage) {
+      // Determine API URL and model
+      let apiUrl = CONFIG.OPENAI_API;
+      let modelId = state.model;
+
+      if (state.apiProvider === 'mimo' || state.apiProvider === 'gemini') {
+        // Use Sumopod for Mimo and Gemini
+        apiUrl = 'https://ai.sumopod.com/v1/chat/completions';
+      } else if (state.apiProvider === 'openai-compatible') {
+        // Use custom base URL
+        const baseUrl = state.baseUrl.replace(/\/$/, ''); // Remove trailing slash
+        apiUrl = baseUrl + '/chat/completions';
+        // Use custom model if provided
+        if (state.customModel) {
+          modelId = state.customModel;
+        }
+      }
+
+      // Check if model supports vision (gemini, gpt-4o, gpt-4-vision, mimo-omni, etc)
+      const isVisionModel = modelId.includes('gemini') ||
+        modelId.includes('gpt-4o') ||
+        modelId.includes('gpt-4-vision') ||
+        modelId.includes('claude') ||
+        modelId.includes('mimo') ||
+        modelId.includes('omni');
+
+      // Capture screenshot if vision model
+      let screenshot = null;
+      if (isVisionModel) {
+        console.log('Vision model detected, capturing screenshot...');
+        screenshot = await captureScreenshot();
+        state.currentScreenshot = screenshot;
+      }
+
+      // Build messages array
+      const messages = [{ role: 'system', content: buildSystemPrompt() }];
+
+      // Add conversation history
+      for (const msg of state.conversationHistory) {
+        if (msg.role === 'user' || msg.role === 'assistant') {
+          messages.push({ role: msg.role, content: msg.content });
+        }
+      }
+
+      // If we have a screenshot, add it to the last user message
+      if (screenshot && messages.length > 0) {
+        // Modify the last message to include image
+        const lastUserMsgIndex = messages.length - 1;
+        if (messages[lastUserMsgIndex].role === 'user') {
+          const textContent = messages[lastUserMsgIndex].content;
+          messages[lastUserMsgIndex].content = [
+            { type: 'text', text: textContent },
+            {
+              type: 'image_url',
+              image_url: {
+                url: `data:image/png;base64,${screenshot}`,
+                detail: 'high'
+              }
+            },
+            { type: 'text', text: '[DESIGN ANALYSIS REQUIRED] Above is the current Figma canvas. Extract the exact color palette, font sizes, corner radii, card styles, and layout patterns from existing frames. Then create new elements that MATCH this design language perfectly. Use the same colors, spacing, and visual style — do NOT use default values.]' }
+          ];
+        }
+      }
+
+      let fullContent = '';
+      let continueGeneration = true;
+      let currentMessages = [...messages];
+      let maxContinuations = 3; // Prevent infinite loops
+      let continuationCount = 0;
+
+      while (continueGeneration && continuationCount < maxContinuations) {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + state.apiKey
+          },
+          body: JSON.stringify({
+            model: modelId,
+            messages: currentMessages,
+            temperature: 0.7,
+            max_tokens: 8192
+          })
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.error?.message || 'API error: ' + response.status);
+        }
+
+        const data = await response.json();
+        const content = data.choices[0].message.content;
+        const finishReason = data.choices[0].finish_reason;
+
+        console.log('API finish_reason:', finishReason);
+
+        fullContent += content;
+
+        // Check if response was truncated due to max_tokens
+        if (finishReason === 'length') {
+          console.log('Response truncated, requesting continuation...');
+          continuationCount++;
+
+          // Add partial response and continuation request
+          currentMessages.push({ role: 'assistant', content: content });
+          currentMessages.push({ role: 'user', content: '[SYSTEM] Your response was cut off. Continue EXACTLY from where you stopped. Do not repeat anything, just continue the JSON.' });
+        } else {
+          continueGeneration = false;
+        }
+      }
+
+      if (continuationCount >= maxContinuations) {
+        console.warn('Max continuations reached, using partial content');
+      }
+
+      state.conversationHistory.push({ role: 'assistant', content: fullContent });
+
+      return parseAIResponse(fullContent);
+    }
+
+    async function callAnthropic(userMessage) {
+      let currentMessages = state.conversationHistory.map(m => ({
+        role: m.role === 'user' ? 'user' : 'assistant',
+        content: m.content
+      }));
+
+      let fullContent = '';
+      let continueGeneration = true;
+      let maxContinuations = 3;
+      let continuationCount = 0;
+
+      while (continueGeneration && continuationCount < maxContinuations) {
+        const response = await fetch(CONFIG.ANTHROPIC_API, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': state.apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: state.model,
+            max_tokens: 8192,
+            system: buildSystemPrompt(),
+            messages: currentMessages
+          })
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.error?.message || 'Anthropic API error');
+        }
+
+        const data = await response.json();
+        const content = data.content[0].text;
+        const stopReason = data.stop_reason;
+
+        console.log('Anthropic stop_reason:', stopReason);
+
+        fullContent += content;
+
+        // Check if response was truncated due to max_tokens
+        if (stopReason === 'max_tokens') {
+          console.log('Anthropic response truncated, requesting continuation...');
+          continuationCount++;
+
+          currentMessages.push({ role: 'assistant', content: content });
+          currentMessages.push({ role: 'user', content: '[SYSTEM] Your response was cut off. Continue EXACTLY from where you stopped. Do not repeat anything, just continue the JSON.' });
+        } else {
+          continueGeneration = false;
+        }
+      }
+
+      if (continuationCount >= maxContinuations) {
+        console.warn('Max continuations reached for Anthropic, using partial content');
+      }
+
+      state.conversationHistory.push({ role: 'assistant', content: fullContent });
+
+      return parseAIResponse(fullContent);
+    }
+
+    function parseAIResponse(content) {
+      console.log('Parsing AI response:', content);
+
+      // Helper: Extract first complete JSON object from string
+      function extractFirstJSON(str) {
+        let depth = 0;
+        let start = -1;
+        for (let i = 0; i < str.length; i++) {
+          if (str[i] === '{') {
+            if (depth === 0) start = i;
+            depth++;
+          } else if (str[i] === '}') {
+            depth--;
+            if (depth === 0 && start !== -1) {
+              return str.substring(start, i + 1);
+            }
+          }
+        }
+        // If not closed properly, return from start to end
+        if (start !== -1) return str.substring(start);
+        return null;
+      }
+
+      // Helper function to try parsing JSON with auto-repair
+      function tryParseJSON(jsonStr) {
+        if (!jsonStr) return null;
+        try {
+          return JSON.parse(jsonStr);
+        } catch (e) {
+          console.log('Initial parse failed, attempting repair...');
+          let repaired = jsonStr.trim();
+
+          // Remove trailing comma
+          repaired = repaired.replace(/,\s*$/, '');
+
+          // Count and close brackets
+          const openBraces = (repaired.match(/\{/g) || []).length;
+          const closeBraces = (repaired.match(/\}/g) || []).length;
+          const openBrackets = (repaired.match(/\[/g) || []).length;
+          const closeBrackets = (repaired.match(/\]/g) || []).length;
+
+          for (let i = 0; i < openBrackets - closeBrackets; i++) repaired += ']';
+          for (let i = 0; i < openBraces - closeBraces; i++) repaired += '}';
+
+          try {
+            return JSON.parse(repaired);
+          } catch (e2) {
+            return null;
+          }
+        }
+      }
+
+      try {
+        // Method 1: Extract FIRST JSON object only (handles multiple JSONs)
+        const firstJSON = extractFirstJSON(content);
+        if (firstJSON) {
+          const parsed = tryParseJSON(firstJSON);
+          if (parsed && parsed.commands) {
+            console.log('Parsed first JSON object:', parsed);
+            return {
+              message: parsed.message || 'Working on it...',
+              commands: parsed.commands || []
+            };
+          }
+        }
+
+        // Method 2: Try markdown code block
+        const codeBlockMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
+        if (codeBlockMatch) {
+          const parsed = tryParseJSON(extractFirstJSON(codeBlockMatch[1]) || codeBlockMatch[1].trim());
+          if (parsed) {
+            return {
+              message: parsed.message || 'Working on it...',
+              commands: parsed.commands || []
+            };
+          }
+        }
+
+        // Method 3: Try to find partial JSON with "commands"
+        const partialMatch = content.match(/\{[\s\S]*"commands"\s*:\s*\[[\s\S]*/);
+        if (partialMatch) {
+          const parsed = tryParseJSON(partialMatch[0]);
+          if (parsed) {
+            console.log('Parsed from partial JSON:', parsed);
+            return {
+              message: parsed.message || 'Working on it...',
+              commands: parsed.commands || []
+            };
+          }
+        }
+
+        // Method 4: Try parsing the entire content as JSON
+        const parsed = tryParseJSON(content);
+        if (parsed) {
+          console.log('Parsed as pure JSON:', parsed);
+          return {
+            message: parsed.message || 'Working on it...',
+            commands: parsed.commands || []
+          };
+        }
+
+        throw new Error('No valid JSON found');
+
+      } catch (e) {
+        console.log('JSON parsing failed, treating as plain text:', e.message);
+        // If not valid JSON, treat entire response as message
+        return {
+          message: content,
+          commands: []
+        };
+      }
+    }
+
+    // ========== Figma Command Execution ==========
+    let pendingCommands = [];
+    let commandResults = [];
+    let currentCommandIndex = 0;
+    let resolveCommandChain = null;
+    let createdFrameIds = []; // Track frame IDs for validation
+
+    // Validate commands — smart hybrid approach
+    // - Auto-layout parents: strip x/y/width from children, add STRETCH
+    // - Flat parents: keep x/y/width as-is
+    // Track which frames use auto-layout by their parent reference names
+    function validateCommands(commands) {
+      const validated = [];
+      let hasParentFrame = createdFrameIds.length > 0;
+
+      // Track frames that use auto-layout or not
+      // Key is the frame's name or index; value is true if auto-layout
+      const autoLayoutFrames = new Map();
+      let frameIndex = 0;
+
+      function parentUsesAutoLayout(cmd) {
+        // If parent is a specific ID, check registry
+        if (cmd.parent && typeof cmd.parent === 'string') {
+          if (cmd.parent.startsWith('@')) {
+            const name = cmd.parent.slice(1);
+            if (autoLayoutFrames.has(name)) return autoLayoutFrames.get(name);
+          }
+        }
+        return false; // conservative: assume no auto-layout
+      }
+
+      for (const cmd of commands) {
+        // BLOCK ALL ELLIPSES
+        if (cmd.type === 'create_ellipse') {
+          console.log('[FigmaAgent] BLOCKED: ellipse/circle not allowed');
+          continue;
+        }
+
+        // ========== MAIN FRAME ==========
+        if (cmd.type === 'create_frame' && !hasParentFrame && !cmd.parent) {
+          hasParentFrame = true;
+
+          if (!cmd.width) cmd.width = 390;
+          if (!cmd.height) cmd.height = 844;
+
+          // Detect or force auto-layout for main frame
+          if (!cmd.layoutMode) {
+            // Main frame without auto-layout: keep x/y for children (flat mode)
+            console.log('[FigmaAgent] Main frame is FLAT (no layoutMode)');
+          } else {
+            // Auto-layout: ensure padding defaults
+            if (cmd.paddingLeft === undefined) cmd.paddingLeft = 24;
+            if (cmd.paddingRight === undefined) cmd.paddingRight = 24;
+            if (cmd.paddingTop === undefined) cmd.paddingTop = 60;
+            if (cmd.paddingBottom === undefined) cmd.paddingBottom = 40;
+            if (cmd.itemSpacing === undefined) cmd.itemSpacing = 24;
+          }
+
+          // Register frame's auto-layout status
+          if (cmd.name) autoLayoutFrames.set(cmd.name, !!cmd.layoutMode);
+          frameIndex++;
+          validated.push(cmd);
+          continue;
+        }
+
+        // ========== CHILD FRAMES ==========
+        if (cmd.type === 'create_frame' && (cmd.parent || hasParentFrame)) {
+          if (!cmd.parent && createdFrameIds.length > 0) {
+            cmd.parent = createdFrameIds[createdFrameIds.length - 1];
+          }
+
+          // If parent uses auto-layout, strip x/y/width and enforce STRETCH
+          if (parentUsesAutoLayout(cmd)) {
+            delete cmd.x;
+            delete cmd.y;
+            if (cmd.width && !cmd.layoutAlign) {
+              delete cmd.width;
+              cmd.layoutAlign = 'STRETCH';
+            } else if (!cmd.width && !cmd.layoutAlign) {
+              cmd.layoutAlign = 'STRETCH';
+            }
+            // If it's a wrapper frame (no fills, VERTICAL), make it hug content
+            if ((!cmd.fills || cmd.fills.length === 0) && cmd.layoutMode === 'VERTICAL' && !cmd.height) {
+              cmd.primaryAxisSizingMode = 'AUTO';
+            }
+          }
+
+          // Smart defaults for inputs/buttons
+          if (cmd.layoutMode === 'HORIZONTAL') {
+            if (cmd.counterAxisAlignItems === undefined) cmd.counterAxisAlignItems = 'CENTER';
+            if (cmd.paddingLeft === undefined) cmd.paddingLeft = 16;
+            if (cmd.paddingRight === undefined) cmd.paddingRight = 16;
+          }
+          if (cmd.height === undefined && (cmd.layoutMode === 'HORIZONTAL' || cmd.name?.toLowerCase().includes('button') || cmd.name?.toLowerCase().includes('input'))) {
+            cmd.height = 56;
+          }
+
+          // Register frame's auto-layout status
+          if (cmd.name) autoLayoutFrames.set(cmd.name, !!cmd.layoutMode);
+          frameIndex++;
+          validated.push(cmd);
+          continue;
+        }
+
+        // ========== TEXT inside auto-layout ==========
+        if (cmd.type === 'create_text') {
+          if (!cmd.parent && createdFrameIds.length > 0) {
+            cmd.parent = createdFrameIds[createdFrameIds.length - 1];
+          }
+          // If parent uses auto-layout, strip x and width — text flows naturally
+          if (parentUsesAutoLayout(cmd)) {
+            delete cmd.x;
+            delete cmd.y;
+            delete cmd.width;
+          }
+          validated.push(cmd);
+          continue;
+        }
+
+        // ========== RECTANGLES inside auto-layout ==========
+        if (cmd.type === 'create_rectangle') {
+          if (!cmd.parent && createdFrameIds.length > 0) {
+            cmd.parent = createdFrameIds[createdFrameIds.length - 1];
+          }
+          if (parentUsesAutoLayout(cmd)) {
+            delete cmd.x;
+            delete cmd.y;
+            if (!cmd.layoutAlign) cmd.layoutAlign = 'STRETCH';
+            if (cmd.width) delete cmd.width;
+          }
+          if (!cmd.cornerRadius) cmd.cornerRadius = 12;
+          validated.push(cmd);
+          continue;
+        }
+
+        // ========== LINES, SVGs, COMPONENTS ==========
+        if (cmd.type === 'create_line' || cmd.type === 'create_svg_icon' || cmd.type === 'create_component') {
+          if (!cmd.parent && createdFrameIds.length > 0) {
+            cmd.parent = createdFrameIds[createdFrameIds.length - 1];
+          }
+          validated.push(cmd);
+          continue;
+        }
+
+        validated.push(cmd);
+      }
+
+      return validated;
+    }
+
+    // ========== Node Name → ID Registry (persists across batches) ==========
+    let nodeNameRegistry = {}; // e.g. { "Login Screen": "1:23", "Email Group": "1:45" }
+    let nodeTypeRegistry = {}; // e.g. { "1:23": "frame", "1:45": "text" }
+    let lastContainerId = null; // Track last FRAME/COMPONENT (valid parent)
+    let lastElementId = null; // Track last created element (any type)
+
+    // Check if a node ID is a valid container (frame or component)
+    function isValidContainer(nodeId) {
+      if (!nodeId) return false;
+      const type = nodeTypeRegistry[nodeId];
+      return type === 'frame' || type === 'component';
+    }
+
+    function resolveParentRef(value) {
+      if (!value || typeof value !== 'string') return value;
+
+      // "$LAST_ID" — use last CONTAINER, not last element (prevents staircase)
+      if (value === '$LAST_ID') {
+        // If last element is a container, use it; otherwise use lastContainerId
+        if (lastElementId && isValidContainer(lastElementId)) {
+          console.log('[FigmaAgent] $LAST_ID resolved to last element (container):', lastElementId);
+          return lastElementId;
+        } else if (lastContainerId) {
+          console.log('[FigmaAgent] $LAST_ID resolved to lastContainerId (preventing staircase):', lastContainerId);
+          return lastContainerId;
+        }
+        // Ultimate fallback
+        return createdFrameIds.length > 0 ? createdFrameIds[createdFrameIds.length - 1] : value;
+      }
+
+      // "@NodeName" syntax — look up by name
+      if (value.startsWith('@')) {
+        const name = value.slice(1).trim();
+        const resolved = nodeNameRegistry[name];
+        if (resolved) {
+          console.log('[FigmaAgent] Resolved @' + name + ' → ' + resolved);
+          return resolved;
+        }
+        console.warn('[FigmaAgent] Could not resolve @' + name + ' — name not found in registry');
+        // Fall back to last container
+        return lastContainerId || (createdFrameIds.length > 0 ? createdFrameIds[createdFrameIds.length - 1] : value);
+      }
+
+      // Check if this ID is a non-container (text/rectangle) - redirect to its parent container
+      if (nodeTypeRegistry[value] && !isValidContainer(value)) {
+        console.warn('[FigmaAgent] Parent', value, 'is not a container (type:', nodeTypeRegistry[value] + '), using lastContainerId');
+        return lastContainerId || (createdFrameIds.length > 0 ? createdFrameIds[createdFrameIds.length - 1] : value);
+      }
+
+      return value;
+    }
+
+    function executeCommands(commands) {
+      return new Promise((resolve) => {
+        if (commands.length === 0) {
+          resolve([]);
+          return;
+        }
+
+        // Validate and fix commands before execution
+        const validatedCommands = validateCommands(commands);
+
+        if (validatedCommands.length === 0) {
+          resolve([]);
+          return;
+        }
+
+        // Pre-resolve any @NodeName references that are already in the registry
+        for (const cmd of validatedCommands) {
+          if (cmd.parent) cmd.parent = resolveParentRef(cmd.parent);
+        }
+
+        pendingCommands = validatedCommands;
+        commandResults = [];
+        currentCommandIndex = 0;
+        resolveCommandChain = resolve;
+
+        // Execute first command
+        executeNextCommand();
+      });
+    }
+
+    function executeNextCommand() {
+      if (currentCommandIndex >= pendingCommands.length) {
+        // All commands done
+        if (resolveCommandChain) {
+          resolveCommandChain(commandResults);
+          resolveCommandChain = null;
+        }
+        return;
+      }
+
+      const cmd = pendingCommands[currentCommandIndex];
+      const cmdId = 'cmd_' + Date.now() + '_' + currentCommandIndex;
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'execute_command',
+          id: cmdId,
+          command: cmd
+        }
+      }, '*');
+    }
+
+    window.onmessage = function (event) {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === 'command_result' && msg.id && msg.id.startsWith('cmd_')) {
+        const result = msg.result;
+        const currentCmd = pendingCommands[currentCommandIndex];
+
+        commandResults.push({
+          command: currentCmd,
+          result: result
+        });
+
+        if (result.status === 'ok' && result.id) {
+          // Determine the node type from command
+          let nodeType = 'unknown';
+          if (currentCmd.type === 'create_frame') nodeType = 'frame';
+          else if (currentCmd.type === 'create_component') nodeType = 'component';
+          else if (currentCmd.type === 'create_text') nodeType = 'text';
+          else if (currentCmd.type === 'create_rectangle') nodeType = 'rectangle';
+          else if (currentCmd.type === 'create_ellipse') nodeType = 'ellipse';
+          else if (currentCmd.type === 'create_line') nodeType = 'line';
+          else if (currentCmd.type === 'create_svg_icon') nodeType = 'svg';
+
+          // Register node type
+          nodeTypeRegistry[result.id] = nodeType;
+          console.log('[FigmaAgent] Created', nodeType, '→', result.id);
+
+          // Track last element (any type)
+          lastElementId = result.id;
+
+          // Track last CONTAINER (frame/component only)
+          if (nodeType === 'frame' || nodeType === 'component') {
+            lastContainerId = result.id;
+            createdFrameIds.push(result.id);
+            console.log('[FigmaAgent] Updated lastContainerId →', result.id);
+          }
+
+          // Register by name for @NodeName resolution
+          if (currentCmd.name) {
+            nodeNameRegistry[currentCmd.name] = result.id;
+            console.log('[FigmaAgent] Registered "' + currentCmd.name + '" → ' + result.id);
+          }
+
+          // Resolve $LAST_ID and @NodeName for ALL remaining commands
+          for (let i = currentCommandIndex + 1; i < pendingCommands.length; i++) {
+            const nextCmd = pendingCommands[i];
+            if (nextCmd.parent && typeof nextCmd.parent === 'string') {
+              // Resolve both $LAST_ID and @NodeName references
+              nextCmd.parent = resolveParentRef(nextCmd.parent);
+            }
+          }
+        }
+
+        currentCommandIndex++;
+        setTimeout(executeNextCommand, 100);
+      }
+    };
+
+    function addLog(message, type = 'info') {
+      console.log(`[FigmaAgent] [${type.toUpperCase()}] ${message}`);
+
+      addMessage(message, 'system');
+    }
+
+    // ========== Chat UI ==========
+    function addMessage(content, type = 'assistant', extra = null) {
+      const container = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = 'message ' + type;
+
+      let html = content;
+      if (extra && extra.results) {
+        html += '<div class="cmd-status">';
+        extra.results.forEach(r => {
+          const icon = r.result.status === 'ok' ? '&#10003;' : '&#10007;';
+          const cls = r.result.status === 'ok' ? 'ok' : 'err';
+          html += '<span class="' + cls + '">' + icon + ' ' + r.command.type + '</span> ';
+        });
+        html += '</div>';
+      }
+
+      div.innerHTML = html;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function showTyping() {
+      const container = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = 'message assistant';
+      div.id = 'typingIndicator';
+      div.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    async function handleSend() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+
+      if (!message || state.isProcessing) return;
+
+      // Check settings
+      if (!state.apiKey) {
+        addMessage('Please add your API key in Settings first.', 'error');
+        return;
+      }
+
+      input.value = '';
+      input.style.height = 'auto';
+      addMessage(message, 'user');
+
+      state.isProcessing = true;
+      document.getElementById('sendBtn').disabled = true;
+      showTyping();
+
+      try {
+        let continueLoop = true;
+        let loopCount = 0;
+        const maxLoops = 20;
+
+        // PERBAIKAN: Siapkan variabel prompt agar tidak double push
+        let nextPrompt = message;
+
+        while (continueLoop && loopCount < maxLoops) {
+          loopCount++;
+          console.log('AI Loop iteration:', loopCount);
+
+          // Panggil AI langsung dengan prompt yang sudah disiapkan
+          const response = await callAI(nextPrompt);
+          hideTyping();
+
+          console.log('AI Response parsed:', response);
+          console.log('Commands to execute:', response.commands);
+
+          // Execute commands if any
+          let results = [];
+          if (response.commands && response.commands.length > 0) {
+            console.log('Executing', response.commands.length, 'commands...');
+            results = await executeCommands(response.commands);
+            console.log('Command results:', results);
+
+            // Siapkan hasil untuk loop berikutnya, TANPA push manual ke state.conversationHistory
+            const resultsMessage = results.map(r => {
+              return `Command ${r.command.type}: ${JSON.stringify(r.result)}`;
+            }).join('\n');
+
+            nextPrompt = `[SYSTEM] Command results:\n${resultsMessage}\n\nContinue with the task. If you need to create/modify elements, do it now. If the task is complete, respond with {"message": "Your message here", "commands": []}`;
+
+            addMessage(response.message, 'assistant', { results: results });
+            showTyping();
+
+          } else {
+            // No more commands, task is complete
+            addMessage(response.message, 'assistant');
+            continueLoop = false;
+          }
+        }
+
+        if (loopCount >= maxLoops) {
+          addMessage('Maximum iterations reached. Please continue with another message.', 'system');
+        }
+
+      } catch (e) {
+        hideTyping();
+        console.error('Chat error:', e);
+        addMessage('Error: ' + e.message, 'error');
+      }
+
+      state.isProcessing = false;
+      document.getElementById('sendBtn').disabled = false;
+    }
+
+    // ========== Event Listeners ==========
+    document.addEventListener('DOMContentLoaded', function () {
+      loadSettings();
+
+      // Fetch UI Patterns from Gist on plugin open (after settings loaded)
+      fetchUIPatterns();
+
+      // Check if onboarding needed
+      if (!state.apiKey) {
+        document.getElementById('onboarding').classList.remove('hidden');
+      } else {
+        document.getElementById('onboarding').classList.add('hidden');
+      }
+
+      // Tab switching
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+          this.classList.add('active');
+          document.getElementById(this.dataset.tab + 'Panel').classList.add('active');
+        });
+      });
+
+      // Settings button
+      document.getElementById('settingsBtn').addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelector('[data-tab="settings"]').classList.add('active');
+        document.getElementById('settingsPanel').classList.add('active');
+      });
+
+      // Clear chat
+      document.getElementById('clearBtn').addEventListener('click', function () {
+        document.getElementById('chatMessages').innerHTML =
+          '<div class="message system">Chat cleared. Describe what you want to create.</div>';
+        state.conversationHistory = [];
+        createdFrameIds = [];
+        nodeNameRegistry = {}; // Reset name registry
+        nodeTypeRegistry = {}; // Reset type registry
+        lastContainerId = null; // Reset last container
+        lastElementId = null; // Reset last element
+      });
+
+      // Provider change
+      document.getElementById('aiProvider').addEventListener('change', function () {
+        state.apiProvider = this.value;
+        updateProviderUI();
+        updateModelOptions();
+      });
+
+      // Save settings
+      document.getElementById('saveSettings').addEventListener('click', function () {
+        state.apiProvider = document.getElementById('aiProvider').value;
+        state.apiKey = document.getElementById('apiKey').value.trim();
+        state.model = document.getElementById('aiModel').value;
+        state.baseUrl = document.getElementById('baseUrl').value.trim();
+        state.customModel = document.getElementById('customModel').value.trim();
+        saveSettings();
+
+        // Switch to chat
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelector('[data-tab="chat"]').classList.add('active');
+        document.getElementById('chatPanel').classList.add('active');
+
+        addMessage('Settings saved!', 'system');
+      });
+
+      // Onboarding provider change
+      document.getElementById('onboardProvider').addEventListener('change', function () {
+        const customFields = document.getElementById('onboardCustomFields');
+        if (this.value === 'openai-compatible') {
+          customFields.style.display = 'block';
+        } else {
+          customFields.style.display = 'none';
+        }
+      });
+
+      // Onboarding submit
+      document.getElementById('onboardSubmit').addEventListener('click', function () {
+        const errorEl = document.getElementById('onboardError');
+
+        try {
+          const provider = document.getElementById('onboardProvider').value;
+          const apiKey = document.getElementById('onboardApiKey').value.trim();
+          const baseUrl = (document.getElementById('onboardBaseUrl')?.value || '').trim();
+          const customModel = (document.getElementById('onboardCustomModel')?.value || '').trim()
+
+          if (!apiKey) {
+            errorEl.textContent = 'Please enter an API key';
+            errorEl.style.display = 'block';
+            return;
+          }
+
+          if (provider === 'openai-compatible' && !baseUrl) {
+            errorEl.textContent = 'Please enter API Base URL for custom provider';
+            errorEl.style.display = 'block';
+            return;
+          }
+
+          // Save and proceed
+          state.apiProvider = provider;
+          state.apiKey = apiKey;
+          state.baseUrl = baseUrl;
+          state.customModel = customModel;
+
+          if (provider === 'openai-compatible') {
+            state.model = customModel || 'gpt-4o';
+          } else if (provider === 'mimo') {
+            state.model = 'mimo-v2-omni';
+          } else if (provider === 'gemini') {
+            state.model = 'gemini/gemini-2.0-flash-lite';
+          } else if (provider === 'openai') {
+            state.model = 'gpt-4o';
+          } else {
+            state.model = 'claude-sonnet-4-20250514';
+          }
+
+          // Update settings panel
+          const providerEl = document.getElementById('aiProvider');
+          const apiKeyEl = document.getElementById('apiKey');
+          const baseUrlEl = document.getElementById('baseUrl');
+          const customModelEl = document.getElementById('customModel');
+          const modelEl = document.getElementById('aiModel');
+
+          if (providerEl) providerEl.value = provider;
+          if (apiKeyEl) apiKeyEl.value = apiKey;
+          if (baseUrlEl) baseUrlEl.value = baseUrl;
+          if (customModelEl) customModelEl.value = customModel;
+
+          updateProviderUI();
+          updateModelOptions();
+
+          if (modelEl) modelEl.value = state.model;
+
+          saveSettings();
+
+          console.log('Onboarding complete, hiding overlay');
+          document.getElementById('onboarding').classList.add('hidden');
+
+        } catch (err) {
+          console.error('Onboarding error:', err);
+          errorEl.textContent = 'Error: ' + err.message;
+          errorEl.style.display = 'block';
+        }
+      });
+
+      // Send message
+      document.getElementById('sendBtn').addEventListener('click', handleSend);
+
+      document.getElementById('chatInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+
+      // Auto-resize textarea
+      document.getElementById('chatInput').addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+      });
+    });
+  </script>
+</body>
+
+</html>
